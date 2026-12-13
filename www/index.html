@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wayfree</title>
+<meta name="claude:search" content="Wayfree is an arrow-escape puzzle game with a home screen, level select, timer mode, frozen arrows, daily reward, spin wheel and settings. Tap bent arrows to clear the board.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--bg:#e8f1f2;--card:#fff;--ink:#14343b}
+:root[data-mode=dark]{--bg:#0f2429;--card:#173239;--ink:#e3f2f3;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:2.8rem;margin:24px 0}
+button{font:800 1rem system-ui,sans-serif;color:#fff;border:0;border-radius:16px;padding:12px 18px;margin:6px 3px;cursor:pointer;background:linear-gradient(#22c1b5,#0f8b8d);box-shadow:0 5px 0 #08595b,0 8px 14px #0003;text-shadow:0 1px 2px #0006}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #08595b}
+button:disabled{filter:grayscale(1);opacity:.6}
+.big{display:block;width:100%;padding:16px;margin:14px 0;font-size:1.2rem}
+.gold{background:linear-gradient(#ffc445,#e8871e);box-shadow:0 5px 0 #9a5200,0 8px 14px #0003}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700}
+svg{width:100%;background:var(--card);border-radius:18px;touch-action:manipulation}
+.a{cursor:pointer;color:var(--ink)}.ice{color:#3b9cff}.a.bad{color:#e0446a}.a.tip{color:#e8871e}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wrap{position:relative;width:290px;height:290px;margin:20px auto}.wrap::after{content:'';position:absolute;inset:2px;border-radius:50%;border:6px dotted #fff;pointer-events:none}
+#pin{position:absolute;top:-10px;left:50%;margin-left:-18px;border:18px solid transparent;border-top:36px solid #ff3b5c;z-index:2;filter:drop-shadow(0 3px 3px #0008)}
+.hub{position:absolute;inset:112px;border-radius:50%;background:radial-gradient(#fff3b0,#e8871e);border:4px solid #fff;display:grid;place-items:center;font-size:2rem;color:#fff;box-shadow:0 4px 12px #0008}
+#week{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:380px;margin:12px 0}#week div{background:#ffffff1c;border:2px solid #fff3;border-radius:14px;padding:10px 2px;line-height:1.8}#week .now{border-color:#ffc445;background:#ffc44540}#week .done{opacity:.5}#week div:last-child{grid-column:span 2}
+#wheel{width:100%;height:100%;border-radius:50%;border:10px solid #ffc445;box-shadow:0 10px 30px #0007;position:relative;transition:transform 4.5s cubic-bezier(.12,.75,.15,1);background:conic-gradient(#0f8b8d 0 45deg,#e8871e 0 90deg,#7b5cd6 0 135deg,#d1345b 0 180deg,#0f8b8d 0 225deg,#e8871e 0 270deg,#7b5cd6 0 315deg,#d1345b 0)}
+#wheel b{position:absolute;inset:0;padding-top:18px;text-shadow:0 2px 3px #0008;color:#fff;font-size:1.2rem}
+[hidden]{display:none!important}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}svg *{outline:none}
+.logo{width:130px;height:130px;margin:28px auto 8px;border-radius:34px;display:grid;place-items:center;font-size:5rem;color:#fff;background:linear-gradient(145deg,#2fd6c6,#0b6f86);box-shadow:0 12px 28px #0006,inset 0 3px 0 #fff6}
+#home h1{margin:8px 0 0;font-size:3rem;letter-spacing:2px}#home p{margin:4px 0 30px;opacity:.7}
+#play{border-radius:40px;padding:20px;font-size:1.5rem}
+.dock{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}.dock button{margin:0;padding:16px 4px;white-space:pre-line;line-height:1.7}
+#coins{background:var(--card);padding:8px 16px;border-radius:30px;box-shadow:0 3px 10px #0002;margin-left:auto}
+#gift h2{font-size:2.2rem;color:#ffc445;animation:pop .6s}#gift p{font-size:1.6rem;font-weight:800}
+.coin{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc445 45%,#e8871e);border:8px double #fff3b0;display:grid;place-items:center;font-size:4rem;color:#9a5200;box-shadow:0 0 35px #ffc445;animation:pop .8s}
+.bulb{font-size:7rem;animation:glow .8s infinite alternate}@keyframes glow{from{filter:drop-shadow(0 0 4px #ffe45c)}to{filter:drop-shadow(0 0 35px #ffe45c)}}
+#win,#help,#dp,#gift{position:fixed;overflow:auto;inset:0;background:#061a1fee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:5}
+#win h2{font-size:3rem;margin:0;color:#ffc445;animation:pop .6s}#win .cup{font-size:6rem;animation:pop .8s}#win strong{font-size:2rem;margin:16px}
+#board{display:block;max-width:340px;max-height:50vh;margin:auto}
+#board text{fill:currentColor;font-weight:800;text-anchor:middle}
+#hint{max-width:340px;margin:18px auto 6px}
+#win.wait strong,#win.wait #ad,#win.wait small{visibility:hidden}
+#board{overflow:visible}#tip{background:var(--card);border:3px solid #3b9cff;border-radius:16px;padding:10px;margin-bottom:14px}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><button id="back" data-go="home">⌂ Home</button><button id="gear" data-go="settings">⚙</button><span id="coins"></span></div>
+<section id="home">
+  <div class="logo">➶</div><h1>Wayfree</h1><p>Clear the way. Free every arrow.</p>
+  <button class="big gold" id="play"></button>
+  <div class="dock"><button data-go="levels">🗺️
+Levels</button><button id="daily"></button><button data-go="spin">🎡
+Spin</button></div>
+</section>
+<section id="game" hidden>
+  <div class="bar"><span id="lv"></span><span id="clock"></span><span id="hp"></span></div>
+  <p>Tap an arrow with a clear way out. Blue arrows are frozen.</p>
+  <div id="tip" hidden><b>❄️ Frozen arrow (👇)</b><br>This blue arrow can’t move yet. Clear the neighbouring arrow that’s holding it and it will unfreeze.<br><button id="tipok">Got it</button></div>
+  <svg id="board"></svg>
+  <p id="msg" aria-live="polite"></p>
+  <button id="retry">Restart</button><button class="gold" id="next" hidden>Next level</button>
+  <button class="big gold" id="hint">💡 Hint · Watch ad</button>
+</section>
+<section id="levels" hidden><h2>Levels</h2><div id="grid"></div></section>
+<section id="spin" hidden><h2>Spin wheel</h2><div class="wrap"><div id="pin"></div><div id="wheel"></div><div class="hub">★</div></div><p id="won"></p><button class="big gold" id="go"></button></section>
+<section id="settings" hidden><h2>Settings</h2><div id="opts"></div><button class="big" id="reset">Reset progress</button></section>
+</main>
+<div id="help" hidden><h2>How to play</h2><p>👆 Tap an arrow to slide it out.</p><p>🚧 A blocked arrow costs one ❤️.</p><p>❄️ Blue arrows are frozen. Free a neighbour to unfreeze them.</p><p>🏆 Clear every arrow to win.</p><button class="big gold" id="ok" style="max-width:320px">Got it</button></div>
+<div id="dp" hidden><h2>🎁 Daily Reward</h2><div id="week"></div><button class="big gold" id="claim" style="max-width:320px"></button><button id="dpx">Close</button></div>
+<div id="win" hidden><div class="cup">🏆</div><h2>Victory!</h2><p id="wintext"></p><strong id="reward"></strong><button class="big gold" id="ad" style="max-width:320px">▶ See ad for 5x reward</button><small>Tap anywhere to close</small></div>
+<div id="gift" hidden><h2>🎉 Congratulations!</h2><div id="pic"></div><p id="got"></p><button class="big gold" id="gok" style="max-width:320px">Awesome!</button></div>
+<script>
+const $=id=>document.getElementById(id), board=$('board');
+const fresh=()=>({level:1,max:1,coins:50,sound:1,vib:1,timer:0,hints:0,dark:0,daily:'',streak:0,spin:''});
+let S=fresh();
+try{
+  const old=+localStorage.getItem('wayfree-level')||1;
+  S={...S,level:old,max:old,...JSON.parse(localStorage.getItem('wayfree-save'))};
+}catch(e){}
+function save(){
+  try{localStorage.setItem('wayfree-save',JSON.stringify(S))}catch(e){}
+  $('coins').textContent='🪙 '+S.coins;
+  document.documentElement.dataset.mode=S.dark?'dark':'light';
+}
+const day=(ago=0)=>new Date(Date.now()-ago*864e5).toDateString();
+let audio;
+function beep(f,end=f,dur=.1,delay=0){
+  if(!S.sound)return;
+  try{
+    audio=audio||new AudioContext();
+    const o=audio.createOscillator(),g=audio.createGain();
+    audio.resume();
+    const t=audio.currentTime+delay;
+    o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
+    g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+
+// ---------- puzzle ----------
+let size,arrows=[],lives,seed,clock,time,over;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const inside=(x,y)=>x>=0&&y>=0&&x<size&&y<size;
+const key=c=>c[0]+','+c[1];
+const ray=(h,[dx,dy])=>{const o=[];for(let x=h[0]+dx,y=h[1]+dy;inside(x,y);x+=dx,y+=dy)o.push(key([x,y]));return o};
+
+// New arrows never block older exits, so newest-first always solves it
+function generate(){
+  size=S.level<=3?[4,5,5][S.level-1]:Math.min(S.level+2,14);
+  seed=S.level*7919+13;
+  const used=new Set();arrows=[];
+  const easy=S.level<=3;
+  for(let t=0;t<(easy?60:4000);t++){
+    const h=[rnd()*size|0,rnd()*size|0],d=DIRS[rnd()*4|0];
+    const exit=ray(h,d),neck=[h[0]-d[0],h[1]-d[1]];
+    if(used.has(key(h))||!inside(...neck)||used.has(key(neck))||exit.some(k=>used.has(k)))continue;
+    const cells=[h,neck],mine=new Set([key(h),key(neck),...exit]),len=2+(rnd()*(easy?3:Math.min(5+S.level,12))|0);
+    while(cells.length<len){
+      const [x,y]=cells[cells.length-1];
+      const opts=DIRS.map(([a,b])=>[x+a,y+b]).filter(c=>inside(...c)&&!used.has(key(c))&&!mine.has(key(c)));
+      if(!opts.length)break;
+      const c=opts[rnd()*opts.length|0];cells.push(c);mine.add(key(c));
+    }
+    cells.forEach(c=>used.add(key(c)));arrows.push({cells,d});
+  }
+  // Frozen until a NEWER neighbour leaves, which keeps the level solvable
+  if(S.level>3)arrows.forEach((a,i)=>{
+    if(i%Math.max(3,9-Math.floor(S.level/3)))return;
+    a.lock=arrows.slice(i+1).find(b=>b.cells.some(c=>a.cells.some(e=>Math.abs(c[0]-e[0])+Math.abs(c[1]-e[1])===1)));
+  });
+}
+const frozen=a=>a.lock&&arrows.includes(a.lock);
+function isFree(a){
+  const taken=new Set(arrows.filter(b=>b!==a).flatMap(b=>b.cells.map(key)));
+  return !frozen(a)&&!ray(a.cells[0],a.d).some(k=>taken.has(k));
+}
+const pt=c=>[c[0]*10+5,c[1]*10+5];
+function paint(){
+  arrows.forEach(a=>a.el.classList.toggle('ice',!!frozen(a)));
+  $('lv').textContent='Level '+S.level;
+  $('hp').textContent='❤️'.repeat(lives)||'💔';
+  $('clock').textContent=S.timer?'⏱ '+time+'s':'';
+}
+function stop(text){over=true;clearInterval(clock);$('msg').textContent=text}
+let winT,hintT=0,adBusy=false;
+function stopHint(){clearTimeout(hintT);hintT=0;$('hint').disabled=false;$('hint').textContent=S.hints?'💡 Hint · '+S.hints+' free':'💡 Hint · Watch ad'}
+function victory(){
+  const mid=size*5;
+  board.innerHTML=`<text x="${mid}" y="${mid-3}" font-size="${size*1.1}">Level ${S.level}</text><text x="${mid}" y="${mid+size*1.2}" font-size="${size*1.1}">Complete ✓</text>`;
+  $('win').classList.add('wait');setTimeout(()=>$('win').classList.remove('wait'),1500);
+  $('win').hidden=false;$('wintext').textContent='Level '+S.level+' complete';
+  $('reward').textContent='+20 🪙';$('ad').hidden=false;$('ad').disabled=false;$('ad').textContent='▶ See ad for 5x reward';
+  [523,659,784,1047].forEach((f,i)=>beep(f,f,.25,i*.13));
+}
+// Demo ad: replace this countdown with a real rewarded-ad SDK
+$('ad').onclick=e=>{
+  e.stopPropagation();if(adBusy)return;
+  adBusy=true;$('ad').disabled=true;let n=5;
+  const tick=()=>{
+    if(n){$('ad').textContent='Demo ad… '+n--;setTimeout(tick,1000);return}
+    adBusy=false;S.coins+=80;save();$('reward').textContent='+100 🪙';$('ad').hidden=true;beep(600,1200,.3);
+  };tick();
+};
+$('win').onclick=()=>{if(adBusy||$('win').classList.contains('wait'))return;$('win').hidden=true;$('next').hidden=false};
+$('tipok').onclick=()=>{S.seenIce=1;save();$('tip').hidden=true;board.querySelector('.point')?.remove()};
+function load(){
+  stopHint();$('hint').hidden=$('retry').hidden=false;clearTimeout(winT);clearInterval(clock);generate();
+  lives=3;over=false;time=arrows.length*4;$('msg').textContent='';$('next').hidden=true;
+  board.setAttribute('viewBox',`-3 -3 ${size*10+6} ${size*10+6}`);board.innerHTML='';
+  arrows.forEach(a=>{
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    const [x,y]=pt(a.cells[0]),[dx,dy]=a.d,line=a.cells.map(pt).join(' ');
+    g.innerHTML=`<polyline points="${line}" fill="none" stroke="transparent" stroke-width="8" stroke-dasharray="none"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path fill="currentColor" d="M${x+dx*4},${y+dy*4}L${x-dy*3},${y+dx*3}L${x+dy*3},${y-dx*3}Z"/>`;
+    g.setAttribute('class','a');g.onclick=()=>tap(a);a.el=g;board.appendChild(g);
+  });
+  paint();
+  const ice=arrows.find(frozen);
+  $('tip').hidden=!ice||!!S.seenIce;
+  if(!$('tip').hidden){
+    const [ix,iy]=pt(ice.cells[0]);
+    board.insertAdjacentHTML('beforeend',`<text class="point" x="${ix}" y="${iy-5}" font-size="10">👇</text>`);
+  }
+  if(S.timer)clock=setInterval(()=>{if(over||hintT||!$('help').hidden||!$('tip').hidden)return;time--;paint();if(time<=0)stop('Time up! Tap Restart.')},1000);
+}
+function tap(a){
+  if(over||a.gone)return;
+  if(!isFree(a)){
+    lives--;a.el.classList.add('bad');setTimeout(()=>a.el.classList.remove('bad'),500);
+    beep(140);if(S.vib&&navigator.vibrate)navigator.vibrate(80);
+    $('msg').textContent=frozen(a)?'Frozen! Free its neighbour first.':'Blocked!';
+    paint();if(!lives)stop('Out of lives. Tap Restart.');return;
+  }
+  a.gone=true;beep(300,1400,.3);$('msg').textContent='';
+  // leaves the logical board at once, then slithers out
+  arrows.splice(arrows.indexOf(a),1);paint();
+  if(!arrows.length){
+    stop('Board cleared! +20 coins');$('tip').hidden=true;$('hint').hidden=$('retry').hidden=true;
+    S.coins+=20;S.max=Math.max(S.max,S.level+1);save();
+    winT=setTimeout(victory,700);
+  }
+  const t0=performance.now(),[dx,dy]=a.d,L=a.cells.length-1,run=size+L+1,h=a.cells[0];
+  const track=a.cells.slice().reverse().map(pt);
+  for(let k=1;k<=run;k++)track.push(pt([h[0]+dx*k,h[1]+dy*k]));
+  const at=t=>{const i=Math.min(Math.floor(t),track.length-2),f=t-i;return [0,1].map(j=>track[i][j]+(track[i+1][j]-track[i][j])*f)};
+  (function slide(now){
+    const p=Math.max(0,Math.min((now-t0)/450,1)),s=p*p*run;
+    const body=[at(s),...track.filter((_,i)=>i>s&&i<s+L),at(s+L)].join(' ');
+    a.el.querySelectorAll('polyline').forEach(l=>l.setAttribute('points',body));
+    a.el.querySelector('path').setAttribute('transform',`translate(${dx*s*10},${dy*s*10})`);
+    if(p<1)requestAnimationFrame(slide);else a.el.remove();
+  })(t0);
+}
+
+// ---------- screens ----------
+function show(id){
+  stopHint();clearTimeout(winT);clearInterval(clock);
+  $('back').hidden=id==='home';$('gear').hidden=id!=='home';
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
+  if(id==='game'){load();$('help').hidden=!!S.seen}
+  if(id==='home'){
+    $('play').textContent='▶ Play level '+S.level;
+    $('daily').textContent=S.daily===day()?'✅\nDay '+S.streak:'🎁\nDaily';
+  }
+  if(id==='levels'){
+    $('grid').innerHTML='';
+    for(let n=1;n<=Math.ceil((S.max+4)/20)*20;n++){
+      const b=document.createElement('button');
+      b.textContent=n>S.max?'🔒':n;b.disabled=n>S.max;
+      b.onclick=()=>{S.level=n;save();show('game')};$('grid').appendChild(b);
+    }
+  }
+  if(id==='spin')spinLabel();
+  if(id==='settings')options();
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('ok').onclick=()=>{S.seen=1;save();$('help').hidden=true};
+$('play').onclick=()=>show('game');
+$('retry').onclick=load;
+$('next').onclick=()=>{S.level++;save();load()};
+// Demo ad: the hint appears after the countdown
+$('hint').onclick=()=>{
+  if(over||hintT)return;
+  if(S.hints){
+    const free=arrows.find(isFree);if(!free||free.el.classList.contains('tip'))return;
+    S.hints--;save();free.el.classList.add('tip');stopHint();return;
+  }
+  $('hint').disabled=true;let n=5;
+  const tick=()=>{
+    if(n){$('hint').textContent='Demo ad… '+n--;hintT=setTimeout(tick,1000);return}
+    stopHint();const a=arrows.find(isFree);if(a)a.el.classList.add('tip');
+  };tick();
+};
+const DAYS=[20,30,40,50,60,0,0];
+const today=()=>S.daily===day()?(S.streak-1)%7+1:S.daily===day(1)?S.streak%7+1:1;
+function week(){
+  const d=today(),got=S.daily===day();
+  $('week').innerHTML=DAYS.map((c,i)=>{
+    const done=i+1<d||(got&&i+1===d);
+    return `<div class="${done?'done':i+1===d?'now':''}">Day ${i+1}<br><b>${c?'🪙 '+c:'💡 1 Hint'}</b>${done?' ✓':''}</div>`;
+  }).join('');
+  $('claim').disabled=got;$('claim').textContent=got?'Come back tomorrow':'Claim Day '+d;
+}
+$('daily').onclick=()=>{week();$('dp').hidden=false};
+$('dpx').onclick=()=>{$('dp').hidden=true;show('home')};
+$('claim').onclick=()=>{
+  if(S.daily===day())return;
+  const d=today();S.streak=d;S.daily=day();
+  if(DAYS[d-1])S.coins+=DAYS[d-1];else S.hints++;
+  save();week();congrats(DAYS[d-1]);
+};
+
+function congrats(c){
+  $('pic').innerHTML=c?'<div class="coin">★</div>':'<div class="bulb">💡</div>';
+  $('got').textContent=c?'+'+c+' Coins':'+1 Hint';
+  $('gift').hidden=false;
+  [523,784,1047].forEach((f,i)=>beep(f,f,.25,i*.12));
+}
+$('gok').onclick=()=>$('gift').hidden=true;
+
+// ---------- wheel ----------
+const PRIZES=[10,50,20,100,15,30,0,75];
+let angle=0,spinning=false;
+PRIZES.forEach((p,i)=>$('wheel').insertAdjacentHTML('beforeend',`<b style="transform:rotate(${i*45+22.5}deg)">${p||'💡'}</b>`));
+function spinLabel(){$('go').textContent=S.spin===day()?'Spin · 30 coins':'Free spin';$('go').disabled=spinning}
+$('go').onclick=()=>{
+  const free=S.spin!==day();
+  if(spinning)return;
+  if(!free&&S.coins<30){$('won').textContent='Not enough coins.';return}
+  if(!free)S.coins-=30;
+  S.spin=day();save();
+  const i=Math.random()*8|0;
+  angle+=1800+((360-(i*45+22.5)-angle%360)+360)%360;
+  $('wheel').style.transform=`rotate(${angle}deg)`;
+  spinning=true;$('won').textContent='';spinLabel();
+  for(let k=0;k<26;k++)beep(900,700,.03,4.2*(k/26)**2);
+  setTimeout(()=>{if(PRIZES[i])S.coins+=PRIZES[i];else S.hints++;save();spinning=false;spinLabel();congrats(PRIZES[i])},4600);
+};
+
+// ---------- settings ----------
+function options(){
+  $('opts').innerHTML='';
+  [['sound','Sound'],['vib','Vibration'],['timer','Timer mode'],['dark','Dark theme']].forEach(([k,name])=>{
+    const b=document.createElement('button');b.className='big';
+    b.textContent=name+': '+(S[k]?'On':'Off');
+    b.onclick=()=>{S[k]=S[k]?0:1;save();options()};
+    $('opts').appendChild(b);
+  });
+  $('reset').textContent='Reset progress';
+}
+$('reset').onclick=()=>{
+  if($('reset').textContent!=='Tap again to reset'){$('reset').textContent='Tap again to reset';return}
+  S=fresh();save();show('home');
+};
+save();show('home');
+</script>
+</body>
+</html>
